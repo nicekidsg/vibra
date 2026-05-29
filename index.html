@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibra · Tu música según tu mood</title>
+<style>
+  :root{
+    --bg:#1a0a16;
+    --bg2:#241027;
+    --card:#2a1226;
+    --card2:#371734;
+    --line:rgba(255,255,255,.10);
+    --txt:#fff4ef;
+    --muted:#e0a9c0;
+    --accent:#ff2e7e;
+    --accent2:#ff7a00;
+    --accent3:#2ec4b6;
+    --grad:linear-gradient(120deg,#ff2e7e,#ff7a00 55%,#ffd23f);
+    --shadow:0 12px 40px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#7a1638 0%,transparent 60%),
+               radial-gradient(900px 500px at -10% 15%,#5a1330 0%,transparent 55%),
+               radial-gradient(800px 500px at 50% 110%,#b3520c 0%,transparent 55%),
+               var(--bg);
+    color:var(--txt);
+    min-height:100vh;
+    padding-bottom:120px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.3px}
+  .logo .dot{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 18px rgba(139,92,246,.5)}
+  .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav{display:flex;gap:8px;font-size:13px;color:var(--muted)}
+  .nav span{padding:7px 14px;border-radius:20px;cursor:pointer;transition:.2s}
+  .nav span:hover{background:var(--card);color:var(--txt)}
+  .nav .on{background:var(--card);color:var(--txt)}
+  .headright{display:flex;align-items:center;gap:14px}
+  .langsw{display:flex;gap:3px;background:rgba(0,0,0,.22);padding:3px;border-radius:11px}
+  .langbtn{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;transition:.18s;font-family:inherit}
+  .langbtn:hover{color:var(--txt)}
+  .langbtn.on{background:var(--grad);color:#fff}
+
+  /* Hero */
+  .hero{text-align:center;margin-bottom:28px}
+  .hero h1{font-size:40px;line-height:1.15;font-weight:800;margin-bottom:12px}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:16px}
+
+  /* Input */
+  .composer{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);
+    position:relative;
+  }
+  .composer textarea{
+    width:100%;background:transparent;border:none;outline:none;resize:none;
+    color:var(--txt);font-size:17px;line-height:1.6;min-height:76px;font-family:inherit;
+  }
+  .composer textarea::placeholder{color:#6f6a93}
+  .composer .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-size:13px;padding:7px 13px;border-radius:18px;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);color:var(--muted);transition:.18s;white-space:nowrap
+  }
+  .chip:hover{color:var(--txt);border-color:var(--accent);transform:translateY(-1px)}
+  .chip.sel{background:rgba(139,92,246,.18);border-color:var(--accent);color:#e9deff}
+  .go{
+    border:none;cursor:pointer;color:#fff;font-weight:700;font-size:15px;
+    padding:12px 26px;border-radius:16px;background:var(--grad);
+    box-shadow:0 8px 22px rgba(236,72,153,.4);transition:.2s;display:flex;align-items:center;gap:8px
+  }
+  .go:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(236,72,153,.55)}
+  .go:active{transform:translateY(0)}
+  .go.pulse{animation:pulse 1.1s ease infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 8px 22px rgba(236,72,153,.4)}50%{box-shadow:0 8px 34px rgba(236,72,153,.85)}}
+  .dice{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;
+    font-size:14px;padding:11px 18px;border-radius:14px;transition:.18s
+  }
+  .dice:hover{color:var(--txt);border-color:var(--accent);transform:translateY(-2px) rotate(-8deg)}
+
+  /* mode tabs */
+  .modes{display:flex;gap:6px;margin-bottom:14px;background:rgba(0,0,0,.18);padding:5px;border-radius:14px;width:fit-content;max-width:100%;flex-wrap:wrap}
+  .mode{
+    border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;
+    padding:8px 16px;border-radius:10px;transition:.18s;font-family:inherit
+  }
+  .mode:hover{color:var(--txt)}
+  .mode.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.4)}
+  .pane.hide{display:none}
+  .pane{animation:fade .35s ease}
+
+  /* emoji mood bubbles */
+  .bubbles{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .bubble{
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+    padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);
+    transition:.18s;min-width:64px
+  }
+  .bubble .emo{font-size:24px;line-height:1;transition:.18s}
+  .bubble .lbl{font-size:12px;color:var(--muted)}
+  .bubble:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--card2)}
+  .bubble:hover .emo{transform:scale(1.25) rotate(-6deg)}
+  .bubble:active .emo{transform:scale(.9)}
+  .bubble.pop .emo{animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(10deg)}100%{transform:scale(1)}}
+
+  /* mood pad */
+  .padwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .moodpad{
+    position:relative;width:260px;height:200px;border-radius:18px;flex:none;cursor:crosshair;
+    background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.06), transparent 70%),
+               linear-gradient(135deg,#1f1b3a,#241a33);
+    border:1px solid var(--line);overflow:hidden;touch-action:none;transition:background .25s
+  }
+  .moodpad .axlbl{position:absolute;font-size:11px;color:#8a84ad;user-select:none;pointer-events:none}
+  .axlbl.top{top:8px;left:50%;transform:translateX(-50%)}
+  .axlbl.bottom{bottom:8px;left:50%;transform:translateX(-50%)}
+  .axlbl.left{left:8px;top:50%;transform:translateY(-50%)}
+  .axlbl.right{right:8px;top:50%;transform:translateY(-50%)}
+  .orb{
+    position:absolute;width:34px;height:34px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 35% 30%, #fff, var(--accent2) 55%, var(--accent) 100%);
+    box-shadow:0 0 22px 6px rgba(236,72,153,.55);cursor:grab;transition:box-shadow .2s
+  }
+  .orb:active{cursor:grabbing}
+  .padside{flex:1;min-width:160px}
+  .padquad{font-size:22px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .padreadout{font-size:15px;color:var(--txt);margin:6px 0 10px;line-height:1.5;min-height:44px}
+  .padhint{font-size:12px;color:var(--muted)}
+  .padhint span{color:var(--accent3)}
+
+  /* artist mode */
+  .artist-input{
+    width:100%;background:transparent;border:none;outline:none;color:var(--txt);
+    font-size:20px;font-family:inherit;padding:10px 2px;border-bottom:2px solid var(--line);transition:.2s
+  }
+  .artist-input:focus{border-bottom-color:var(--accent)}
+  .artist-input::placeholder{color:#6f6a93;font-size:16px}
+  .hotartists{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .hotartists .ha{
+    font-size:14px;padding:8px 15px;border-radius:20px;cursor:pointer;background:var(--card);
+    border:1px solid var(--line);color:var(--muted);transition:.18s
+  }
+  .hotartists .ha:hover{color:var(--txt);border-color:var(--accent3);transform:translateY(-2px)}
+
+  /* daylist */
+  .daycard{cursor:pointer;border-radius:18px;padding:20px 22px;background:linear-gradient(135deg,rgba(255,46,126,.18),rgba(255,122,0,.12));border:1px solid var(--line);transition:.2s}
+  .daycard:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .dayctx{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .dayvibe{font-size:26px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+  .dayq{font-size:15px;color:var(--txt)}
+  .daypick{font-size:12px;color:#6f6a93;margin:16px 2px 8px}
+
+  /* blend */
+  .blendrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .blend-input{flex:1;min-width:150px;background:transparent;border:none;outline:none;color:var(--txt);font-size:18px;font-family:inherit;padding:10px 2px;border-bottom:2px solid var(--line);transition:.2s}
+  .blend-input:focus{border-bottom-color:var(--accent)}
+  .blend-input::placeholder{color:#6f6a93;font-size:15px}
+  .blendx{font-size:24px;font-weight:800;color:var(--accent2)}
+  .blendhint{font-size:13px;color:var(--muted);margin:14px 2px 0}
+
+  /* region */
+  .regionhint{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .regiongrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .regionbtn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;transition:.18s}
+  .regionbtn:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--card2)}
+  .regionbtn .fl{font-size:24px}
+  .regionbtn .rn{font-size:14px;font-weight:600}
+
+  /* source note */
+  .sources{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+  .src-badge{display:flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .src-badge i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* Results */
+  .results{margin-top:34px;display:none}
+  .results.show{display:block;animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .intent{
+    background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(236,72,153,.10));
+    border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:24px
+  }
+  .intent h3{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .intent .ai-tag{font-size:10px;font-weight:700;background:var(--accent);color:#fff;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
+  .tags{display:flex;gap:18px;flex-wrap:wrap}
+  .tagcol .k{font-size:11px;color:#6f6a93;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  .tagcol .v{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font-size:13px;padding:5px 11px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+  .pill.hot{background:var(--grad);border:none;color:#fff;font-weight:600}
+  .energy{display:flex;align-items:center;gap:8px}
+  .bars{display:flex;gap:3px;align-items:flex-end;height:20px}
+  .bars b{width:5px;background:var(--accent);border-radius:2px;opacity:.3}
+  .bars b.on{opacity:1;background:var(--grad)}
+
+  .listhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .listhead h2{font-size:20px;font-weight:800}
+  .listhead .cnt{font-size:13px;color:var(--muted)}
+  .listhead .act{display:flex;gap:8px}
+  .listhead .act button{background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:13px;padding:8px 14px;border-radius:12px;cursor:pointer;transition:.18s}
+  .listhead .act button:hover{color:var(--txt);border-color:var(--accent)}
+
+  .tracks{display:flex;flex-direction:column;gap:8px}
+  .track{
+    display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;
+    background:var(--card);border:1px solid transparent;cursor:pointer;transition:.16s
+  }
+  .track:hover{background:var(--card2);border-color:var(--line)}
+  .track.playing{border-color:var(--accent);background:rgba(255,46,126,.14)}
+  .track .num{width:22px;text-align:center;color:#6f6a93;font-size:13px;flex:none}
+  .track .cover{width:50px;height:50px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:22px;color:#fff;position:relative;overflow:hidden}
+  .track .cover .pbtn{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;font-size:18px}
+  .track:hover .cover .pbtn{display:grid}
+  .track.playing .cover .pbtn{display:grid;background:rgba(255,46,126,.55)}
+  .track .meta{flex:1;min-width:0}
+  .track .meta .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track .meta .a{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track .src{font-size:11px;padding:4px 9px;border-radius:10px;flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--line)}
+  .track .src i{width:7px;height:7px;border-radius:50%}
+  .track .ftag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;flex:none;letter-spacing:.3px}
+  .track .ftag.full{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+  .track .ftag.prev{background:rgba(148,163,184,.14);color:#94a3b8;border:1px solid rgba(148,163,184,.25)}
+  .track .ftag.live{background:rgba(244,63,94,.18);color:#fb7185;border:1px solid rgba(244,63,94,.4)}
+  .track .dur{font-size:13px;color:var(--muted);width:42px;text-align:right;flex:none}
+  .eq{display:flex;gap:2px;align-items:flex-end;height:16px;width:18px}
+  .eq b{width:3px;background:var(--accent2);border-radius:2px;animation:eq .8s ease-in-out infinite}
+  .eq b:nth-child(2){animation-delay:.2s}.eq b:nth-child(3){animation-delay:.4s}.eq b:nth-child(4){animation-delay:.1s}
+  @keyframes eq{0%,100%{height:4px}50%{height:16px}}
+
+  /* Player bar */
+  .player{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(36,16,39,.86);backdrop-filter:blur(18px);border-top:1px solid var(--line);
+    padding:12px 24px;transform:translateY(120%);transition:.35s cubic-bezier(.2,.8,.2,1)
+  }
+  .player.show{transform:translateY(0)}
+  .player .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:16px}
+  .player .cover{width:52px;height:52px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:24px}
+  .player .info{width:200px;flex:none;min-width:0}
+  .player .info .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .info .a{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .ctrl{display:flex;align-items:center;gap:16px}
+  .player .ctrl button{background:none;border:none;color:var(--txt);cursor:pointer;font-size:18px;opacity:.85;transition:.15s}
+  .player .ctrl button:hover{opacity:1;transform:scale(1.12)}
+  .player .ctrl .play{width:42px;height:42px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 16px rgba(236,72,153,.45)}
+  .player .prog{flex:1;display:flex;align-items:center;gap:10px}
+  .player .prog .time{font-size:12px;color:var(--muted);width:38px;text-align:center;flex:none}
+  .player .track-bar{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;cursor:pointer;position:relative}
+  .player .track-bar .fill{height:100%;width:0;background:var(--grad);border-radius:3px;position:relative}
+  .player .track-bar .fill::after{content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4)}
+  .player .src-tag{font-size:11px;color:var(--muted);flex:none;display:flex;align-items:center;gap:5px}
+  .player .src-tag i{width:7px;height:7px;border-radius:50%}
+
+  /* loading */
+  .loading{display:none;text-align:center;padding:40px 0;color:var(--muted)}
+  .loading.show{display:block}
+  .loading .spin{width:42px;height:42px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:0 auto 16px;animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  @media(max-width:720px){
+    .hero h1{font-size:30px}
+    .player .info{width:120px}
+    .player .prog .time:last-child{display:none}
+    .track .src span{display:none}
+    .nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="dot">🔥</span> Vi<b>bra</b></div>
+    <div class="headright">
+      <nav class="nav">
+        <span class="on">Descubre</span><span>Mis playlists</span><span>Historial</span><span>Acerca de</span>
+      </nav>
+      <div class="langsw">
+        <button class="langbtn on" data-l="es" onclick="setLang('es')">ES</button>
+        <button class="langbtn" data-l="en" onclick="setLang('en')">EN</button>
+        <button class="langbtn" data-l="zh" onclick="setLang('zh')">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Dinos tu <em>mood</em> y te armamos el <em>playlist</em></h1>
+    <p>Describe cómo te sientes — el ánimo, el momento, tu género favorito — y la IA te arma una lista con música de todo el mundo, lista para escuchar.</p>
+  </section>
+
+  <section class="composer">
+    <div class="modes">
+      <button class="mode on" data-mode="text" onclick="setMode('text')">✍️ Tu mood</button>
+      <button class="mode" data-mode="pad" onclick="setMode('pad')">🎛️ Rueda de ánimo</button>
+      <button class="mode" data-mode="artist" onclick="setMode('artist')">🎤 Artista</button>
+      <button class="mode" data-mode="daylist" onclick="setMode('daylist')">🕐 Momento</button>
+      <button class="mode" data-mode="blend" onclick="setMode('blend')">🔀 Combina</button>
+      <button class="mode" data-mode="region" onclick="setMode('region')">🌎 Región</button>
+    </div>
+
+    <!-- Modo texto -->
+    <div class="pane" id="pane-text">
+      <textarea id="input" placeholder=""></textarea>
+      <div class="bubbles" id="moodBubbles"></div>
+    </div>
+
+    <!-- Modo rueda de ánimo -->
+    <div class="pane hide" id="pane-pad">
+      <div class="padwrap">
+        <div class="moodpad" id="moodpad">
+          <span class="axlbl top">😄 Alegre</span>
+          <span class="axlbl bottom">😢 Triste</span>
+          <span class="axlbl left">😌 Tranqui</span>
+          <span class="axlbl right">🔥 A todo</span>
+          <div class="orb" id="orb"></div>
+        </div>
+        <div class="padside">
+          <div class="padquad" id="padQuad">Normal</div>
+          <div class="padreadout" id="padReadout">Mueve la bolita y arma tu vibra</div>
+          <div class="padhint"><span id="padHintLbl">Energía</span> <span id="padEnergyTxt">media</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modo artista -->
+    <div class="pane hide" id="pane-artist">
+      <input id="artistInput" class="artist-input" placeholder="Escribe un artista o canción: Bad Bunny, Shakira, Despacito…">
+      <div class="hotartists" id="hotArtists"></div>
+    </div>
+
+    <!-- Modo Momento / Daylist -->
+    <div class="pane hide" id="pane-daylist">
+      <div class="daycard" id="dayCard" onclick="generate()">
+        <div class="dayctx" id="dayCtx">—</div>
+        <div class="dayvibe" id="dayVibe">—</div>
+        <div class="dayq" id="dayQ">—</div>
+      </div>
+      <div class="daypick" id="dayPickLbl"></div>
+      <div class="hotartists" id="daySlots"></div>
+    </div>
+
+    <!-- Modo Combina / Blend -->
+    <div class="pane hide" id="pane-blend">
+      <div class="blendrow">
+        <input id="blendA" class="blend-input" placeholder="">
+        <span class="blendx" id="blendX">×</span>
+        <input id="blendB" class="blend-input" placeholder="">
+      </div>
+      <div class="blendhint" id="blendHint"></div>
+      <div class="hotartists" id="blendSeeds"></div>
+    </div>
+
+    <!-- Modo Región -->
+    <div class="pane hide" id="pane-region">
+      <div class="regionhint" id="regionHint"></div>
+      <div class="regiongrid" id="regionGrid"></div>
+    </div>
+
+    <div class="bar">
+      <button class="dice" onclick="surprise()">🎲 Sorpréndeme</button>
+      <button class="go" onclick="generate()">✨ Crear playlist</button>
+    </div>
+  </section>
+
+  <div class="sources">
+    <span style="color:#c98ba6">Fuentes (sin registro · se reproduce online):</span>
+    <span class="src-badge"><i style="background:#7c5cff"></i>Audius · completa</span>
+    <span class="src-badge"><i style="background:#a238ff"></i>Deezer · canción</span>
+    <span class="src-badge"><i style="background:#00b489"></i>iTunes · canción</span>
+    <span class="src-badge"><i style="background:#f43f5e"></i>Radio · en vivo</span>
+    <span class="src-badge"><i style="background:#22a7f0"></i>Archive · completa</span>
+    <span class="src-badge"><i style="background:#fab005"></i>Jamendo · completa (con key gratis)</span>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <span id="loadingTxt">Entendiendo tu vibra y buscando música por todo el mundo…</span>
+  </div>
+
+  <section class="results" id="results">
+    <div class="intent">
+      <h3><span class="ai-tag">IA</span> Esto entendimos de tu vibra</h3>
+      <div class="tags">
+        <div class="tagcol"><div class="k">Ánimo</div><div class="v" id="iMood"></div></div>
+        <div class="tagcol"><div class="k">Género</div><div class="v" id="iGenre"></div></div>
+        <div class="tagcol"><div class="k">Momento</div><div class="v" id="iScene"></div></div>
+        <div class="tagcol"><div class="k">Energía</div><div class="v"><div class="energy"><div class="bars" id="iEnergy"></div><span id="iEnergyTxt" style="font-size:13px;color:var(--muted)"></span></div></div></div>
+      </div>
+    </div>
+
+    <div class="listhead">
+      <div>
+        <h2 id="plName">Tu playlist</h2>
+        <div class="cnt" id="plCnt"></div>
+      </div>
+      <div class="act">
+        <button onclick="playAll()">▶ Reproducir todo</button>
+        <button onclick="generate()">🔀 Otra tanda</button>
+      </div>
+    </div>
+
+    <div class="tracks" id="tracks"></div>
+  </section>
+</div>
+
+<!-- Player -->
+<div class="player" id="player">
+  <div class="inner">
+    <div class="cover" id="pCover">🎵</div>
+    <div class="info"><div class="t" id="pTitle">—</div><div class="a" id="pArtist">—</div></div>
+    <div class="ctrl">
+      <button onclick="prev()">⏮</button>
+      <button class="play" id="pPlay" onclick="togglePlay()">▶</button>
+      <button onclick="next()">⏭</button>
+    </div>
+    <div class="prog">
+      <span class="time" id="pCur">0:00</span>
+      <div class="track-bar" id="pBar" onclick="seek(event)"><div class="fill" id="pFill"></div></div>
+      <span class="time" id="pTot">0:00</span>
+    </div>
+    <div class="src-tag" id="pSrc"><i></i><span>—</span></div>
+  </div>
+</div>
+<audio id="audio"></audio>
+
+<script>
+/* =========================================================================
+   意图解析 —— 当前为「关键词映射」占位实现 (stub)
+   生产环境替换为真实 AI / LLM 调用，返回结构化意图即可，其余逻辑不变。
+   ========================================================================= */
+async function parseIntent(text){
+  /* === 接入真实 AI 时，把下面这段换成 API 调用 ===
+  const res = await fetch('/api/parse-intent', {
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body: JSON.stringify({ query: text })
+  });
+  return await res.json();   // { mood:[], genre:[], scene:[], energy:1-5, keywords:[] }
+  ============================================================== */
+
+  // ---- Mapeo de palabras clave trilingüe → claves canónicas (ES/EN/ZH) ----
+  const t = text.toLowerCase();
+  const has = arr => arr.some(k => t.includes(k));
+  let mood=[], genre=[], scene=[], energy=3, keywords=[], hit=false;
+
+  if(has(['tranqui','relaj','concentr','estudi','trabaj','dormir','calma','suave','leer','meditar',
+          'calm','relax','focus','study','sleep','quiet','chill','reading',
+          '安静','放松','专注','学习','工作','睡','治愈','轻松'])){
+    hit=true; mood.push('calm'); genre.push('lofi','acoustic','indie'); energy=2; keywords.push('chill','acoustic','study');
+  }
+  if(has(['fiesta','perre','baila','bailar','rumba','prende','dale','gym','gimnasio','entren','correr',
+          'party','dance','club','workout','hype','rave',
+          '派对','蹦迪','跳舞','健身','嗨','运动','跑步'])){
+    hit=true; mood.push('party'); genre.push('reggaeton','dembow','electronica'); energy=5; keywords.push('perreo','reggaeton','party'); scene.push('fiesta');
+  }
+  if(has(['despech','triste','llor','corazón roto','corazon roto','extraño','soledad','desamor','dolor','melanc','olvidar',
+          'heartbreak','sad','cry','lonely','breakup','miss you','tears',
+          '伤感','难过','失恋','想念','孤独','哭','心碎'])){
+    hit=true; mood.push('heartbreak'); genre.push('balada','bachata','banda'); energy=2; keywords.push('despecho','desamor','sad');
+  }
+  if(has(['romántic','romantic','amor','cariño','enamor','sensual','cita','dedicar','te quiero','besos',
+          'love','romance','sweet','date','crush',
+          '浪漫','爱','情歌','约会','甜'])){
+    hit=true; mood.push('romantic'); genre.push('bachata','poprom','rnb'); energy=3; keywords.push('romantico','amor','love');
+  }
+  if(has(['carretera','manej','viaj','carro','libre','aventura','ruta','camino',
+          'road','drive','travel','free','trip','highway',
+          '开车','自由','旅行','公路','兜风'])){
+    hit=true; mood.push('free'); genre.push('rock','indie','poprock'); scene.push('road'); energy=4; keywords.push('roadtrip','rock');
+  }
+
+  // pistas de género (no fuerzan el ánimo)
+  if(has(['inglés','ingles','english','英文'])) keywords.push('english');
+  if(has(['salsa','萨尔萨'])) genre.push('salsa');
+  if(has(['cumbia','昆比亚'])) genre.push('cumbia');
+  if(has(['bachata','巴恰塔'])) genre.push('bachata');
+  if(has(['banda','corrido','regional','ranchera','地区'])) genre.push('regional');
+  if(has(['reggaeton','reguetón','reggaetón','雷鬼'])) genre.push('reggaeton');
+  if(has(['rock','摇滚'])) genre.push('rock');
+
+  // momento
+  if(has(['noche','madrugada','night','夜','晚上'])) scene.push('night');
+  if(has(['trabaj','estudi','concentr','focus','study','work','专注','工作','学习'])) scene.push('focus');
+  if(has(['gym','gimnasio','entren','correr','workout','健身','跑步'])) scene.push('gym');
+  if(has(['lluvia','café','cafe','rain','coffee','雨','咖啡'])) scene.push('rain');
+
+  // ---- Artista / canción concreta: sin ánimo claro y texto corto → búsqueda exacta ----
+  let query='';
+  if(!hit){
+    let cleaned = text.trim()
+      .replace(/^(quiero escuchar|quiero oír|escuchar|quiero|pon(me|é|ga)?|reproduce|reproducir|dame|busca(r)?|play|listen to|put on|música de|musica de|canciones de|canción de|cancion de|temas de|我想听|想听|播放|放|听)\s*/i,'')
+      .replace(/\b(música|musica|canciones|canción|cancion|temas|playlist|songs|song|music)\b/gi,'')
+      .replace(/的(歌曲|歌|音乐|专辑)$/,'')
+      .trim();
+    if(cleaned && cleaned.length<=28 && !/[，。,.!?¿¡；;]/.test(cleaned)) query=cleaned;
+  }
+
+  if(!mood.length){ mood.push('relax'); }
+  if(!genre.length){ genre.push('poplatino','reggaeton','indie'); }
+  if(!scene.length){ scene.push('daily'); }
+
+  const uniq=a=>[...new Set(a)];
+  return { mood:uniq(mood), genre:uniq(genre).slice(0,4), scene:uniq(scene), energy, keywords:uniq(keywords), query };
+}
+
+/* =========================================================================
+   Biblioteca de ejemplo —— datos precargados para el prototipo
+   En producción los devuelven las APIs (Audius / Deezer / iTunes / Radio / Archive / Jamendo)
+   ========================================================================= */
+const SRC = {
+  soundcloud:{name:'SoundCloud', color:'#ff5500'},
+  youtube:{name:'YouTube', color:'#cd201f'},
+  audius:{name:'Audius', color:'#7c5cff'},
+  itunes:{name:'iTunes', color:'#00b489'},
+  deezer:{name:'Deezer', color:'#a238ff'},
+  radio:{name:'Radio', color:'#f43f5e'},
+  archive:{name:'Archive', color:'#22a7f0'},
+  jamendo:{name:'Jamendo', color:'#fab005'}
+};
+
+const LIB = {
+  calm:[
+    {t:'Sofía',a:'Álvaro Soler',c:'🌅',g:'#fbbf24,#f97316',d:'3:18',s:'itunes'},
+    {t:'Robarte un Beso',a:'Carlos Vives, Sebastián Yatra',c:'🌴',g:'#34d399,#0d9488',d:'3:32',s:'deezer'},
+    {t:'A Dios le Pido',a:'Juanes',c:'🙏',g:'#f472b6,#be123c',d:'3:34',s:'itunes'},
+    {t:'La Bicicleta',a:'Carlos Vives & Shakira',c:'🚲',g:'#22d3ee,#0ea5e9',d:'3:48',s:'deezer'},
+    {t:'Color Esperanza',a:'Diego Torres',c:'🌈',g:'#a3e635,#ca8a04',d:'4:06',s:'audius'},
+    {t:'Tu Falta de Querer',a:'Mon Laferte',c:'🎀',g:'#fb7185,#9d174d',d:'4:14',s:'itunes'},
+  ],
+  party:[
+    {t:'Gasolina',a:'Daddy Yankee',c:'⛽',g:'#ff2e7e,#ff7a00',d:'3:13',s:'itunes'},
+    {t:'Tusa',a:'Karol G, Nicki Minaj',c:'💜',g:'#a855f7,#ec4899',d:'3:20',s:'deezer'},
+    {t:'Mi Gente',a:'J Balvin, Willy William',c:'🔥',g:'#f59e0b,#ef4444',d:'3:09',s:'itunes'},
+    {t:'Con Calma',a:'Daddy Yankee, Snow',c:'🎉',g:'#22d3ee,#3b82f6',d:'3:13',s:'deezer'},
+    {t:'China',a:'Anuel AA, Daddy Yankee, KO',c:'🏝️',g:'#fb923c,#db2777',d:'5:01',s:'audius'},
+    {t:'Taki Taki',a:'DJ Snake, Ozuna, Cardi B',c:'💃',g:'#f43f5e,#7c3aed',d:'3:32',s:'itunes'},
+  ],
+  romantic:[
+    {t:'Despacito',a:'Luis Fonsi, Daddy Yankee',c:'❤️',g:'#fb7185,#be123c',d:'3:47',s:'itunes'},
+    {t:'Propuesta Indecente',a:'Romeo Santos',c:'🌹',g:'#9d174d,#7c2d12',d:'4:18',s:'deezer'},
+    {t:'Darte un Beso',a:'Prince Royce',c:'💋',g:'#f472b6,#db2777',d:'3:41',s:'itunes'},
+    {t:'Bailando',a:'Enrique Iglesias',c:'💞',g:'#ff7a00,#ec4899',d:'4:03',s:'deezer'},
+    {t:'El Perdón',a:'Nicky Jam, Enrique Iglesias',c:'🥀',g:'#a78bfa,#6d28d9',d:'3:24',s:'audius'},
+    {t:'Me Enamoré',a:'Shakira',c:'💘',g:'#fbbf24,#f97316',d:'3:45',s:'itunes'},
+  ],
+  heartbreak:[
+    {t:'Hawái',a:'Maluma',c:'🌊',g:'#0ea5e9,#1e3a8a',d:'3:20',s:'itunes'},
+    {t:'TQG',a:'Karol G, Shakira',c:'💔',g:'#f472b6,#9d174d',d:'3:17',s:'deezer'},
+    {t:'Amorfoda',a:'Bad Bunny',c:'🥀',g:'#64748b,#1e293b',d:'2:48',s:'itunes'},
+    {t:'Vivir Sin Aire',a:'Maná',c:'🌧️',g:'#60a5fa,#1e40af',d:'4:25',s:'deezer'},
+    {t:'La Incondicional',a:'Luis Miguel',c:'🕯️',g:'#a78bfa,#6d28d9',d:'4:35',s:'audius'},
+    {t:'Qué Agonía',a:'Yuridia, Ángela Aguilar',c:'😢',g:'#fbbf24,#92400e',d:'3:11',s:'itunes'},
+  ],
+  free:[
+    {t:'De Música Ligera',a:'Soda Stereo',c:'🎸',g:'#f59e0b,#b45309',d:'3:32',s:'itunes'},
+    {t:'Lamento Boliviano',a:'Enanitos Verdes',c:'🏔️',g:'#38bdf8,#1e40af',d:'4:24',s:'deezer'},
+    {t:'Oye Mi Amor',a:'Maná',c:'🌄',g:'#fbbf24,#92400e',d:'4:08',s:'itunes'},
+    {t:'Matador',a:'Los Fabulosos Cadillacs',c:'🐂',g:'#ef4444,#7c2d12',d:'4:13',s:'audius'},
+    {t:'Persiana Americana',a:'Soda Stereo',c:'🌃',g:'#a855f7,#2563eb',d:'4:34',s:'deezer'},
+    {t:'Rey',a:'El Cuarteto de Nos',c:'👑',g:'#22d3ee,#0e7490',d:'3:51',s:'itunes'},
+  ],
+  relax:[
+    {t:'Vivir Mi Vida',a:'Marc Anthony',c:'🌞',g:'#ff7a00,#db2777',d:'4:11',s:'itunes'},
+    {t:'Waka Waka',a:'Shakira',c:'⚽',g:'#a3e635,#ca8a04',d:'3:23',s:'deezer'},
+    {t:'La Tortura',a:'Shakira, Alejandro Sanz',c:'🔥',g:'#f59e0b,#ef4444',d:'3:33',s:'itunes'},
+    {t:'Danza Kuduro',a:'Don Omar, Lucenzo',c:'🌴',g:'#22d3ee,#0ea5e9',d:'3:19',s:'deezer'},
+    {t:'Vente Pa\' Acá',a:'Ricky Martin, Maluma',c:'🎊',g:'#fb923c,#9d174d',d:'4:00',s:'audius'},
+    {t:'Felices los 4',a:'Maluma',c:'💫',g:'#c084fc,#4c1d95',d:'3:50',s:'itunes'},
+  ]
+};
+
+/* ===================== i18n: ES / EN / 中文 ===================== */
+const T = {
+  es:{
+    nav:['Descubre','Mis playlists','Historial','Acerca de'],
+    heroH:'Dinos tu <em>mood</em> y te armamos el <em>playlist</em>',
+    heroP:'Describe cómo te sientes — el ánimo, el momento, tu género favorito — y la IA te arma una lista con música de todo el mundo, lista para escuchar.',
+    modes:['✍️ Tu mood','🎛️ Rueda de ánimo','🎤 Artista','🕐 Momento','🔀 Combina','🌎 Región'],
+    taPlaceholder:'Describe tu mood o momento, o escribe un artista / canción…',
+    artistPlaceholder:'Escribe un artista o canción: Bad Bunny, Shakira, Despacito…',
+    daylist:{detected:'Detectamos',pick:'O elige el momento:',cta:'es tu vibra de ahora',
+      slots:{morning:{label:'Mañana suave ☕',q:'Para arrancar la mañana, algo suave y de buena vibra'},
+             afternoon:{label:'Tarde activa 💪',q:'Tarde para concentrarme, ritmo medio sin distraer'},
+             evening:{label:'After office 🍹',q:'Después del trabajo, algo relajado para soltar'},
+             party:{label:'Modo fiesta 🎉',q:'Noche de finde, puro perreo y fiesta latina'},
+             night:{label:'Madrugada 🌙',q:'Madrugada solo, baladas suaves de despecho'}},
+      days:['domingo','lunes','martes','miércoles','jueves','viernes','sábado']},
+    blend:{phA:'Artista o género',phB:'Otro artista o género',hint:'Mezclamos dos gustos y buscamos el punto medio',seedHint:'Prueba con:'},
+    region:{hint:'Toca un país y suena su sabor'},
+    dice:'🎲 Sorpréndeme', go:'✨ Crear playlist',
+    srcLabel:'Fuentes (sin registro · se reproduce online):',
+    srcSuffix:{audius:'completa',deezer:'canción',itunes:'canción',radio:'en vivo',archive:'completa',jamendo:'completa (key gratis)'},
+    loading:'Entendiendo tu vibra y buscando música por todo el mundo…',
+    aiTag:'IA', intentH:'Esto entendimos de tu vibra',
+    col:['Ánimo','Género','Momento','Energía'],
+    playAll:'▶ Reproducir todo', reroll:'🔀 Otra tanda', plDefault:'Tu playlist',
+    energy:['','muy baja','baja','media','alta','muy alta'],
+    searchMood:'🔍 Búsqueda', artistSong:'Artista / Canción', byRel:'por relevancia',
+    types:['¿Cómo te sientes hoy?','Noche de despecho 💔','Dame puro perreo 🔥','Para una tarde tranqui…','Algo para la previa 🎉','También vale un artista: Bad Bunny'],
+    padHint:'Energía',
+    axis:['😄 Alegre','😢 Triste','😌 Tranqui','🔥 A todo'],
+    ftag:{full:'completa',prev:'30s',live:'● VIVO'},
+    ptag:{full:'pista completa',prev:'preview 30s',live:'radio en vivo'},
+    noaudio:'datos de ejemplo · sin audio',
+    plName:(d,m,g)=> d?`Resultados de "${d}"`:`Playlist · ${m} · ${g}`,
+    plCnt:(n,parts,d,off)=> off?`${n} temas · ejemplo offline (sin conexión, sin audio)`:`${n} temas · ${parts}${d?' · por relevancia':' · pista completa primero'}`,
+    bubbles:[{e:'🔥',l:'Perreo',q:'Quiero perrear, reggaetón y dembow bien prendido'},{e:'❤️',l:'Romántico',q:'Algo romántico, bachata y baladas de amor'},{e:'💔',l:'Despecho',q:'Estoy en despecho, canciones para llorar y cantar'},{e:'😌',l:'Relax',q:'Tranqui, algo suave y acústico para relajarme'},{e:'🏋️',l:'Gym',q:'Para el gym, música con energía para entrenar'},{e:'🎉',l:'Fiesta',q:'Fiesta total, éxitos latinos para bailar'}],
+    mood:{calm:'Tranquilo',party:'Fiesta',romantic:'Romántico',heartbreak:'Despecho',free:'Libre',relax:'Relax'},
+    genre:{lofi:'Lo-Fi',acoustic:'Acústico',indie:'Indie',reggaeton:'Reggaetón',dembow:'Dembow',electronica:'Electrónica',bachata:'Bachata',poprom:'Pop romántico',rnb:'R&B',balada:'Balada',banda:'Banda',rock:'Rock',poprock:'Pop rock',salsa:'Salsa',cumbia:'Cumbia',regional:'Regional Mexicano',poplatino:'Pop latino'},
+    scene:{night:'De noche',focus:'Concentración',gym:'Entrenar',rain:'Día de lluvia',road:'En la carretera',fiesta:'De fiesta',daily:'El día a día'},
+    pad:{hh:{quad:'🎉 A todo dar',q:'Fiesta total, perreo y éxitos latinos para bailar',en:'muy alta'},hl:{quad:'⚡ Despecho rabioso',q:'Despecho con actitud, para gritar y desahogarme',en:'alta'},lh:{quad:'🌿 Relax feliz',q:'Tarde tranqui, algo suave y de buena vibra',en:'baja'},ll:{quad:'🌙 Bajón nocturno',q:'De noche y solo, baladas de despecho para llorar',en:'muy baja'},hi:{quad:'🔋 Pura energía',q:'Con ritmo y energía para prenderme',en:'alta'},lo:{quad:'🍃 Tranqui',q:'Algo tranqui y acústico para relajarme',en:'baja'},happy:{quad:'☀️ Buena vibra',q:'Pop latino alegre y de buena onda',en:'media'},sad:{quad:'💧 Sentimental',q:'Algo romántico medio melancólico',en:'media'},mid:{quad:'🎵 Normal',q:'El mood del día a día, lo que caiga',en:'media'}}
+  },
+  en:{
+    nav:['Discover','My playlists','History','About'],
+    heroH:'Tell us your <em>mood</em> and we build your <em>playlist</em>',
+    heroP:'Describe how you feel — the vibe, the moment, your favorite genre — and the AI builds a list with music from around the world, ready to play.',
+    modes:['✍️ Your mood','🎛️ Mood wheel','🎤 Artist','🕐 Daylist','🔀 Blend','🌎 Region'],
+    taPlaceholder:'Describe your mood or moment, or type an artist / song…',
+    artistPlaceholder:'Type an artist or song: Bad Bunny, Shakira, Despacito…',
+    daylist:{detected:'We detected',pick:'Or pick the moment:',cta:'is your vibe right now',
+      slots:{morning:{label:'Easy morning ☕',q:'To start the morning, something soft and good vibes'},
+             afternoon:{label:'Active afternoon 💪',q:'Afternoon to focus, medium tempo, not distracting'},
+             evening:{label:'After office 🍹',q:'After work, something relaxed to unwind'},
+             party:{label:'Party mode 🎉',q:'Weekend night, full reggaeton and latin party'},
+             night:{label:'Late night 🌙',q:'Alone late at night, soft heartbreak ballads'}},
+      days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']},
+    blend:{phA:'Artist or genre',phB:'Another artist or genre',hint:'We mix two tastes and find the middle ground',seedHint:'Try:'},
+    region:{hint:'Tap a country and hear its flavor'},
+    dice:'🎲 Surprise me', go:'✨ Build playlist',
+    srcLabel:'Sources (no login · plays online):',
+    srcSuffix:{audius:'full',deezer:'song',itunes:'song',radio:'live',archive:'full',jamendo:'full (free key)'},
+    loading:'Reading your vibe and searching music worldwide…',
+    aiTag:'AI', intentH:'Here\'s what we understood',
+    col:['Mood','Genre','Moment','Energy'],
+    playAll:'▶ Play all', reroll:'🔀 Shuffle again', plDefault:'Your playlist',
+    energy:['','very low','low','medium','high','very high'],
+    searchMood:'🔍 Search', artistSong:'Artist / Song', byRel:'by relevance',
+    types:['How are you feeling today?','Heartbreak night 💔','Give me pure reggaeton 🔥','For a chill afternoon…','Something for the pre-party 🎉','An artist works too: Bad Bunny'],
+    padHint:'Energy',
+    axis:['😄 Happy','😢 Sad','😌 Calm','🔥 Hyped'],
+    ftag:{full:'full',prev:'30s',live:'● LIVE'},
+    ptag:{full:'full track',prev:'30s preview',live:'live radio'},
+    noaudio:'sample data · no audio',
+    plName:(d,m,g)=> d?`Results for "${d}"`:`Playlist · ${m} · ${g}`,
+    plCnt:(n,parts,d,off)=> off?`${n} tracks · offline sample (no connection, no audio)`:`${n} tracks · ${parts}${d?' · by relevance':' · full tracks first'}`,
+    bubbles:[{e:'🔥',l:'Reggaeton',q:'I want to party, reggaeton and dance all night'},{e:'❤️',l:'Romantic',q:'Something romantic, love songs and bachata'},{e:'💔',l:'Heartbreak',q:'Heartbreak mood, sad songs to cry to'},{e:'😌',l:'Chill',q:'Chill and relax, something soft and acoustic'},{e:'🏋️',l:'Gym',q:'For the gym, high energy workout music'},{e:'🎉',l:'Party',q:'Full party, latin hits to dance'}],
+    mood:{calm:'Calm',party:'Party',romantic:'Romantic',heartbreak:'Heartbreak',free:'Free',relax:'Chill'},
+    genre:{lofi:'Lo-Fi',acoustic:'Acoustic',indie:'Indie',reggaeton:'Reggaeton',dembow:'Dembow',electronica:'Electronic',bachata:'Bachata',poprom:'Romantic Pop',rnb:'R&B',balada:'Ballad',banda:'Banda',rock:'Rock',poprock:'Pop Rock',salsa:'Salsa',cumbia:'Cumbia',regional:'Regional Mexican',poplatino:'Latin Pop'},
+    scene:{night:'At night',focus:'Focus',gym:'Workout',rain:'Rainy day',road:'On the road',fiesta:'Party',daily:'Everyday'},
+    pad:{hh:{quad:'🎉 Full send',q:'Full party, reggaeton and latin hits to dance',en:'very high'},hl:{quad:'⚡ Angry heartbreak',q:'Heartbreak with attitude, to scream it out',en:'high'},lh:{quad:'🌿 Happy chill',q:'Chill afternoon, soft and good vibes',en:'low'},ll:{quad:'🌙 Late-night blues',q:'Alone at night, sad ballads to cry to',en:'very low'},hi:{quad:'🔋 Pure energy',q:'Rhythm and energy to get hyped',en:'high'},lo:{quad:'🍃 Calm',q:'Something calm and acoustic to relax',en:'low'},happy:{quad:'☀️ Good vibes',q:'Upbeat latin pop, good mood',en:'medium'},sad:{quad:'💧 Sentimental',q:'Something romantic and a bit melancholic',en:'medium'},mid:{quad:'🎵 Normal',q:'Everyday mood, whatever comes',en:'medium'}}
+  },
+  zh:{
+    nav:['发现','我的歌单','历史','关于'],
+    heroH:'说出你的<em>心情</em>，我们帮你生成<em>歌单</em>',
+    heroP:'描述此刻的感受——心情、场景、喜欢的风格——AI 从全球曲库为你匹配可在线播放的音乐。',
+    modes:['✍️ 心情','🎛️ 心情盘','🎤 点歌手','🕐 此刻','🔀 混搭','🌎 地区'],
+    taPlaceholder:'描述心情或场景，或直接输入歌手 / 歌名…',
+    artistPlaceholder:'输入歌手或歌名：Bad Bunny、Shakira、Despacito…',
+    daylist:{detected:'检测到',pick:'或选择时段：',cta:'是你此刻的氛围',
+      slots:{morning:{label:'清晨轻松 ☕',q:'开启早晨，来点轻柔好心情的音乐'},
+             afternoon:{label:'活力午后 💪',q:'下午专注，中速不分心的音乐'},
+             evening:{label:'下班放松 🍹',q:'下班后，来点放松解压的歌'},
+             party:{label:'派对模式 🎉',q:'周末夜晚，全程雷鬼顿和拉丁派对'},
+             night:{label:'深夜 🌙',q:'深夜独处，轻柔的伤感慢歌'}},
+      days:['周日','周一','周二','周三','周四','周五','周六']},
+    blend:{phA:'歌手或曲风',phB:'另一个歌手或曲风',hint:'融合两种口味，找到中间地带',seedHint:'试试：'},
+    region:{hint:'点一个国家，听听当地的味道'},
+    dice:'🎲 随机来一单', go:'✨ 生成歌单',
+    srcLabel:'音乐来源（免登录 · 可在线播放）：',
+    srcSuffix:{audius:'整轨',deezer:'歌曲',itunes:'歌曲',radio:'电台直播',archive:'整轨',jamendo:'整轨(需免费Key)'},
+    loading:'正在理解你的心情，匹配全球音乐…',
+    aiTag:'AI', intentH:'我们从你的描述中理解到',
+    col:['心情','风格','场景','能量'],
+    playAll:'▶ 全部播放', reroll:'🔀 换一批', plDefault:'你的歌单',
+    energy:['','很低','偏低','适中','偏高','很高'],
+    searchMood:'🔍 精确搜索', artistSong:'歌手 / 歌曲', byRel:'按相关度',
+    types:['今天心情如何？','失恋之夜 💔','来点纯雷鬼顿 🔥','适合慵懒的午后…','派对前的暖场 🎉','直接报歌手也行：Bad Bunny'],
+    padHint:'能量',
+    axis:['😄 愉悦','😢 忧伤','😌 平静','🔥 躁动'],
+    ftag:{full:'完整',prev:'30s',live:'● 直播'},
+    ptag:{full:'完整曲目',prev:'30秒试听',live:'电台直播'},
+    noaudio:'示例数据 · 无音源',
+    plName:(d,m,g)=> d?`「${d}」搜索结果`:`歌单 · ${m} · ${g}`,
+    plCnt:(n,parts,d,off)=> off?`${n} 首 · 离线示例（无网络，无音源）`:`${n} 首 · ${parts}${d?' · 按相关度':' · 完整曲目优先'}`,
+    bubbles:[{e:'🔥',l:'蹦迪',q:'想蹦迪，雷鬼顿和电子舞曲一起嗨'},{e:'❤️',l:'浪漫',q:'来点浪漫的情歌和巴恰塔'},{e:'💔',l:'伤感',q:'失恋了，想听伤感的歌大哭一场'},{e:'😌',l:'放松',q:'放松一下，轻松的原声音乐'},{e:'🏋️',l:'健身',q:'健身的时候，需要有能量的运动音乐'},{e:'🎉',l:'派对',q:'派对时间，拉丁热单一起跳'}],
+    mood:{calm:'平静',party:'嗨',romantic:'浪漫',heartbreak:'伤感',free:'自由',relax:'放松'},
+    genre:{lofi:'Lo-Fi',acoustic:'原声',indie:'独立',reggaeton:'雷鬼顿',dembow:'Dembow',electronica:'电子',bachata:'巴恰塔',poprom:'浪漫流行',rnb:'R&B',balada:'抒情',banda:'Banda',rock:'摇滚',poprock:'流行摇滚',salsa:'萨尔萨',cumbia:'昆比亚',regional:'墨西哥地区音乐',poplatino:'拉丁流行'},
+    scene:{night:'夜晚',focus:'专注',gym:'健身',rain:'雨天',road:'在路上',fiesta:'派对',daily:'日常'},
+    pad:{hh:{quad:'🎉 嗨到爆',q:'派对全开，雷鬼顿和拉丁热单一起跳',en:'很高'},hl:{quad:'⚡ 愤怒宣泄',q:'带情绪的伤感，想大声唱出来发泄',en:'偏高'},lh:{quad:'🌿 轻松愉悦',q:'慵懒午后，轻柔又有好心情',en:'偏低'},ll:{quad:'🌙 深夜低落',q:'夜里一个人，听伤感慢歌大哭',en:'很低'},hi:{quad:'🔋 活力满满',q:'有节奏有能量，让我嗨起来',en:'偏高'},lo:{quad:'🍃 平静',q:'安静原声，放松一下',en:'偏低'},happy:{quad:'☀️ 好心情',q:'轻快的拉丁流行，心情正好',en:'适中'},sad:{quad:'💧 多愁善感',q:'有点忧伤的浪漫歌',en:'适中'},mid:{quad:'🎵 日常',q:'日常心情，随便听听',en:'适中'}}
+  }
+};
+let L='es';
+function setLang(l){
+  L=l;
+  document.documentElement.lang = l==='zh'?'zh-CN':(l==='en'?'en':'es-419');
+  document.querySelectorAll('.langbtn').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
+  applyI18n();
+}
+function applyI18n(){
+  const d=T[L];
+  document.querySelectorAll('.nav span').forEach((s,i)=>{ if(d.nav[i]) s.textContent=d.nav[i]; });
+  document.querySelector('.hero h1').innerHTML=d.heroH;
+  document.querySelector('.hero p').textContent=d.heroP;
+  document.querySelectorAll('.modes .mode').forEach((b,i)=>b.innerHTML=d.modes[i]);
+  document.getElementById('artistInput').placeholder=d.artistPlaceholder;
+  document.querySelector('.dice').textContent=d.dice;
+  document.querySelector('.go').textContent=d.go;
+  // fuentes
+  const order=['audius','deezer','itunes','radio','archive','jamendo'];
+  let sh=`<span style="color:#c98ba6">${d.srcLabel}</span>`;
+  order.forEach(k=>sh+=`<span class="src-badge"><i style="background:${SRC[k].color}"></i>${SRC[k].name} · ${d.srcSuffix[k]}</span>`);
+  document.querySelector('.sources').innerHTML=sh;
+  document.getElementById('loadingTxt').textContent=d.loading;
+  document.querySelector('.intent h3').innerHTML=`<span class="ai-tag">${d.aiTag}</span> ${d.intentH}`;
+  document.querySelectorAll('.intent .k').forEach((k,i)=>k.textContent=d.col[i]);
+  const acts=document.querySelectorAll('.listhead .act button');
+  if(acts[0]) acts[0].textContent=d.playAll;
+  if(acts[1]) acts[1].textContent=d.reroll;
+  if(!document.getElementById('results').classList.contains('show')) document.getElementById('plName').textContent=d.plDefault;
+  document.querySelectorAll('.moodpad .axlbl').forEach((s,i)=>s.textContent=d.axis[i]);
+  document.getElementById('padHintLbl').textContent=d.padHint;
+  buildBubbles(); buildHot(); buildRegionUI(); buildBlendUI(); refreshDaylist();
+  if(mode==='text') startTyper();
+  paintPad();
+}
+
+/* ===================== Entrada: 3 modos ===================== */
+let mode='text';
+let forceDirect=false;
+
+const PANES=['text','pad','artist','daylist','blend','region'];
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
+  PANES.forEach(x=>document.getElementById('pane-'+x).classList.toggle('hide', x!==m));
+  if(m==='text') startTyper(); else stopTyper();
+  if(m==='artist') setTimeout(()=>document.getElementById('artistInput').focus(),50);
+  if(m==='daylist') refreshDaylist();
+}
+
+/* --- Burbujas de ánimo --- */
+function buildBubbles(){
+  const bb=document.getElementById('moodBubbles'); bb.innerHTML='';
+  T[L].bubbles.forEach(b=>{
+    const el=document.createElement('div'); el.className='bubble';
+    el.innerHTML=`<span class="emo">${b.e}</span><span class="lbl">${b.l}</span>`;
+    el.onclick=()=>{
+      document.getElementById('input').value=b.q; stopTyper();
+      el.classList.add('pop'); setTimeout(()=>el.classList.remove('pop'),500);
+      pulseGo();
+    };
+    bb.appendChild(el);
+  });
+}
+
+/* --- Placeholder animado --- */
+let typerTimer=null, typerI=0;
+function startTyper(){
+  const ta=document.getElementById('input');
+  if(ta.value){ return; }
+  stopTyper();
+  const types=T[L].types;
+  let phrase=types[typerI%types.length], pos=0, dir=1;
+  typerTimer=setInterval(()=>{
+    if(document.activeElement===ta || ta.value){ ta.setAttribute('placeholder',T[L].taPlaceholder); return; }
+    pos+=dir;
+    ta.setAttribute('placeholder', phrase.slice(0,pos)+'▌');
+    if(pos>=phrase.length){ dir=-1; }
+    if(pos<=0 && dir===-1){ dir=1; typerI++; phrase=types[typerI%types.length]; }
+  },90);
+}
+function stopTyper(){ if(typerTimer){ clearInterval(typerTimer); typerTimer=null; } }
+
+/* --- Rueda de ánimo --- */
+const pad=document.getElementById('moodpad'), orb=document.getElementById('orb');
+let padE=0.5, padV=0.5;
+function padKey(){
+  const hi=padE>0.55, lo=padE<0.45, happy=padV>0.55, sad=padV<0.45;
+  if(hi&&happy) return 'hh'; if(hi&&sad) return 'hl'; if(lo&&happy) return 'lh'; if(lo&&sad) return 'll';
+  if(hi) return 'hi'; if(lo) return 'lo'; if(happy) return 'happy'; if(sad) return 'sad'; return 'mid';
+}
+function padPrompt(){ return T[L].pad[padKey()]; }
+function paintPad(){
+  const p=padPrompt();
+  document.getElementById('padQuad').textContent=p.quad;
+  document.getElementById('padReadout').textContent=p.q;
+  document.getElementById('padEnergyTxt').textContent=p.en;
+  const hue=Math.round(330+padE*120), light=30+padV*22;
+  pad.style.background=`radial-gradient(circle at ${padE*100}% ${(1-padV)*100}%, hsl(${hue} 85% ${light}% / .92), #2a1226 72%)`;
+  orb.style.boxShadow=`0 0 26px 7px hsl(${hue} 90% 62% / .65)`;
+}
+function setOrb(clientX,clientY){
+  const r=pad.getBoundingClientRect();
+  let x=Math.min(Math.max(clientX-r.left,0),r.width), y=Math.min(Math.max(clientY-r.top,0),r.height);
+  orb.style.left=x+'px'; orb.style.top=y+'px'; orb.style.transform='translate(-50%,-50%)';
+  padE=x/r.width; padV=1-(y/r.height);
+  paintPad();
+}
+let dragging=false;
+pad.addEventListener('pointerdown',e=>{ dragging=true; pad.setPointerCapture(e.pointerId); setOrb(e.clientX,e.clientY); });
+pad.addEventListener('pointermove',e=>{ if(dragging) setOrb(e.clientX,e.clientY); });
+pad.addEventListener('pointerup',()=>{ dragging=false; });
+pad.addEventListener('pointercancel',()=>{ dragging=false; });
+
+/* --- Artistas populares --- */
+const HOT=['Bad Bunny','Shakira','Karol G','Maluma','Daddy Yankee','Peso Pluma','Feid','Romeo Santos'];
+function buildHot(){
+  const ha=document.getElementById('hotArtists'); ha.innerHTML='';
+  HOT.forEach(name=>{
+    const s=document.createElement('span'); s.className='ha'; s.textContent=name;
+    s.onclick=()=>{ document.getElementById('artistInput').value=name; pulseGo(); };
+    ha.appendChild(s);
+  });
+}
+
+/* --- 🌎 Región / Sabor regional --- */
+const REGIONS=[
+  {fl:'🇲🇽',name:'México',       term:'corridos tumbados banda regional mexicano', gz:['regional','banda']},
+  {fl:'🇨🇴',name:'Colombia',     term:'reggaeton vallenato colombiano',            gz:['reggaeton','cumbia']},
+  {fl:'🇦🇷',name:'Argentina',    term:'trap argentino rock nacional',              gz:['rock','poprock']},
+  {fl:'🇧🇷',name:'Brasil',       term:'funk brasileiro sertanejo',                 gz:['poplatino']},
+  {fl:'🇩🇴',name:'R. Dominicana',term:'dembow bachata dominicano',                 gz:['dembow','bachata']},
+  {fl:'🇵🇷',name:'Puerto Rico',  term:'reggaeton salsa puerto rico',               gz:['reggaeton','salsa']},
+  {fl:'🇨🇱',name:'Chile',        term:'trap chileno urbano',                       gz:['reggaeton']},
+  {fl:'🇵🇪',name:'Perú',         term:'cumbia peruana',                            gz:['cumbia']}
+];
+let currentRegion=null;
+function buildRegionUI(){
+  document.getElementById('regionHint').textContent=T[L].region.hint;
+  const g=document.getElementById('regionGrid'); g.innerHTML='';
+  REGIONS.forEach(r=>{
+    const el=document.createElement('div'); el.className='regionbtn';
+    el.innerHTML=`<span class="fl">${r.fl}</span><span class="rn">${r.name}</span>`;
+    el.onclick=()=>{ currentRegion=r; generate(); };
+    g.appendChild(el);
+  });
+}
+
+/* --- 🔀 Combina / Blend --- */
+const BLEND_SEEDS=['Bad Bunny','Shakira','Karol G','reggaeton','salsa','bachata','Soda Stereo','cumbia'];
+function buildBlendUI(){
+  const d=T[L];
+  document.getElementById('blendA').placeholder=d.blend.phA;
+  document.getElementById('blendB').placeholder=d.blend.phB;
+  document.getElementById('blendHint').textContent=d.blend.hint;
+  const sd=document.getElementById('blendSeeds'); sd.innerHTML='';
+  BLEND_SEEDS.forEach(s=>{
+    const el=document.createElement('span'); el.className='ha'; el.textContent=s;
+    el.onclick=()=>{ const A=document.getElementById('blendA'),B=document.getElementById('blendB'); if(!A.value.trim())A.value=s; else B.value=s; pulseGo(); };
+    sd.appendChild(el);
+  });
+}
+
+/* --- 🕐 Momento / Daylist --- */
+let daySlot=null;
+function dayKey(){
+  const now=new Date(), h=now.getHours(), dow=now.getDay();
+  const wknd=(dow===5&&h>=18)||dow===6||dow===0;
+  if(h<12) return 'morning';
+  if(h<18) return 'afternoon';
+  if(h<23) return wknd?'party':'evening';
+  return 'night';
+}
+function refreshDaylist(){
+  const d=T[L];
+  if(!daySlot) daySlot=dayKey();
+  const slot=d.daylist.slots[daySlot]||d.daylist.slots[dayKey()];
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('dayCtx').textContent=`${d.daylist.detected}: ${d.daylist.days[now.getDay()]} · ${hh}`;
+  document.getElementById('dayVibe').textContent=slot.label;
+  document.getElementById('dayQ').textContent=slot.q;
+  document.getElementById('dayPickLbl').textContent=d.daylist.pick;
+  const wrap=document.getElementById('daySlots'); wrap.innerHTML='';
+  Object.keys(d.daylist.slots).forEach(k=>{
+    const el=document.createElement('span'); el.className='ha'; el.textContent=d.daylist.slots[k].label;
+    if(k===daySlot){ el.style.borderColor='var(--accent)'; el.style.color='var(--txt)'; }
+    el.onclick=()=>{ daySlot=k; refreshDaylist(); };
+    wrap.appendChild(el);
+  });
+}
+
+function pulseGo(){ const g=document.querySelector('.go'); g.classList.add('pulse'); setTimeout(()=>g.classList.remove('pulse'),1800); }
+
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function surprise(){
+  if(mode==='pad'){
+    padE=Math.random(); padV=Math.random();
+    const r=pad.getBoundingClientRect(); const w=r.width||260,h=r.height||200;
+    orb.style.left=(padE*w)+'px'; orb.style.top=((1-padV)*h)+'px'; orb.style.transform='translate(-50%,-50%)';
+    paintPad();
+  }else if(mode==='artist'){
+    document.getElementById('artistInput').value=rnd(HOT);
+  }else if(mode==='region'){
+    currentRegion=rnd(REGIONS);
+  }else if(mode==='blend'){
+    const a=rnd(BLEND_SEEDS); let b=rnd(BLEND_SEEDS); if(b===a) b=rnd(BLEND_SEEDS);
+    document.getElementById('blendA').value=a; document.getElementById('blendB').value=b;
+  }else if(mode==='daylist'){
+    daySlot=rnd(Object.keys(T[L].daylist.slots)); refreshDaylist();
+  }else{
+    const b=rnd(T[L].bubbles);
+    document.getElementById('input').value=b.q; stopTyper();
+  }
+  generate();
+}
+
+function activeText(){
+  if(mode==='pad'){ return padPrompt().q; }
+  if(mode==='daylist'){ return (T[L].daylist.slots[daySlot||dayKey()]).q; }
+  if(mode==='artist'){ return document.getElementById('artistInput').value.trim(); }
+  return document.getElementById('input').value.trim();
+}
+
+let playlist=[], curIdx=-1, playing=false, timer=null, progress=0, durSec=210;
+
+async function generate(){
+  let intent;
+  forceDirect=(mode==='artist');
+
+  if(mode==='blend'){
+    const a=document.getElementById('blendA').value.trim(), b=document.getElementById('blendB').value.trim();
+    if(!a||!b){ document.getElementById(a?'blendB':'blendA').focus(); return; }
+    intent=await parseIntent(''); intent.blend=[a,b];
+  }else if(mode==='region'){
+    if(!currentRegion) return;
+    intent=await parseIntent(''); intent.term=currentRegion.term;
+    intent.regionLabel=currentRegion.fl+' '+currentRegion.name; intent.regionGenres=currentRegion.gz;
+  }else{
+    const text=activeText();
+    if(!text){ if(mode==='artist') document.getElementById('artistInput').focus(); else if(mode==='text') document.getElementById('input').focus(); return; }
+    intent=await parseIntent(text);
+    if(forceDirect && text){ intent.query = text.replace(/^(música de|musica de|canciones de|canción de|music of|songs by)\s*/i,'').trim(); }
+  }
+
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('loading').classList.add('show');
+  await new Promise(r=>setTimeout(r,900));
+  renderIntent(intent);
+  await buildPlaylist(intent);
+  document.getElementById('loading').classList.remove('show');
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderIntent(it){
+  const d=T[L];
+  const mk=(arr,dict,hot)=>arr.map((x,i)=>`<span class="pill ${hot&&i===0?'hot':''}">${(dict&&dict[x])||x}</span>`).join('');
+  const bars=document.getElementById('iEnergy');
+  if(it.blend){   // Combina / Blend
+    document.getElementById('iMood').innerHTML=`<span class="pill hot">🔀 Blend</span>`;
+    document.getElementById('iGenre').innerHTML=`<span class="pill">${it.blend[0]}</span><span class="pill">×</span><span class="pill">${it.blend[1]}</span>`;
+    document.getElementById('iScene').innerHTML='';
+    bars.innerHTML=''; document.getElementById('iEnergyTxt').textContent='';
+    return;
+  }
+  if(it.term){    // Región
+    document.getElementById('iMood').innerHTML=`<span class="pill hot">${it.regionLabel||'🌎'}</span>`;
+    document.getElementById('iGenre').innerHTML=mk(it.regionGenres||[],d.genre);
+    document.getElementById('iScene').innerHTML='';
+    bars.innerHTML=''; document.getElementById('iEnergyTxt').textContent='';
+    return;
+  }
+  if(it.query){
+    document.getElementById('iMood').innerHTML=`<span class="pill hot">${d.searchMood}</span>`;
+    document.getElementById('iGenre').innerHTML=`<span class="pill">${it.query}</span>`;
+    document.getElementById('iScene').innerHTML=`<span class="pill">${d.artistSong}</span>`;
+    bars.innerHTML='';
+    document.getElementById('iEnergyTxt').textContent=d.byRel;
+    return;
+  }
+  document.getElementById('iMood').innerHTML=mk(it.mood,d.mood,true);
+  document.getElementById('iGenre').innerHTML=mk(it.genre,d.genre);
+  document.getElementById('iScene').innerHTML=mk(it.scene,d.scene);
+  bars.innerHTML='';
+  const heights=[8,11,14,17,20];
+  for(let i=0;i<5;i++){ const b=document.createElement('b'); b.style.height=heights[i]+'px'; if(i<it.energy)b.classList.add('on'); bars.appendChild(b); }
+  document.getElementById('iEnergyTxt').textContent=d.energy[it.energy];
+}
+
+/* 心情 → 搜索词（生产环境可由 AI 直接给出 keywords）
+   SONGQUERY：偏「人声歌曲」，用于 Deezer / iTunes（主流曲库）
+   AUDIUSQUERY：偏有人声的曲风，用于 Audius（完整曲目，避免纯器乐） */
+const SONGQUERY = {
+  calm:['indie acústico español','pop suave latino','baladas acústicas'],
+  romantic:['baladas románticas','bachata romántica','pop romántico español'],
+  heartbreak:['canciones de despecho','baladas tristes español','desamor'],
+  party:['reggaeton perreo','fiesta latina','éxitos reggaeton'],
+  free:['rock en español','indie latino','pop rock español'],
+  relax:['pop latino','éxitos en español','indie pop latino']
+};
+const AUDIUSQUERY = {
+  calm:['acoustic','latin chill','indie'],
+  romantic:['latin','rnb','soul'],
+  heartbreak:['sad','soul','rnb'],
+  party:['reggaeton','latin','dembow'],
+  free:['rock','indie','alternative'],
+  relax:['latin pop','pop','indie']
+};
+/* RADIOQUERY: etiquetas de radio (una palabra funciona mejor) para Radio Browser */
+const RADIOQUERY = {
+  calm:['chillout','lounge','ambient'],
+  romantic:['romantica','bachata','salsa'],
+  heartbreak:['baladas','bolero','oldies'],
+  party:['reggaeton','latin','dance'],
+  free:['rock','classic rock','pop rock'],
+  relax:['latin','pop','spanish']
+};
+/* ARCHIVEQUERY: búsqueda de texto libre en Internet Archive (pista completa gratis) */
+const ARCHIVEQUERY = {
+  calm:['acoustic','folk','bolero'],
+  romantic:['bolero','romantica','bossa nova'],
+  heartbreak:['bolero','tango','blues'],
+  party:['latin','salsa','cumbia'],
+  free:['rock','live concert','indie'],
+  relax:['latin','salsa','jazz']
+};
+/* 填入免费 Jamendo client_id（https://devportal.jamendo.com 注册即得）即可启用 24 万整轨免版税曲库 */
+const JAMENDO_CLIENT_ID = '';
+
+/* JSONP 拉取 iTunes Search API（免登录、免 Key、返回 30s 正版试听） */
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const cb='itcb_'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');
+    let done=false;
+    const cleanup=()=>{ try{delete window[cb];}catch(e){} s.remove(); };
+    window[cb]=data=>{ done=true; resolve(data); cleanup(); };
+    s.onerror=()=>{ if(!done){ cleanup(); reject(new Error('jsonp error')); } };
+    setTimeout(()=>{ if(!done){ cleanup(); reject(new Error('timeout')); } },8000);
+    s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+
+/* ---- 源 1：Audius（免登录·免Key·完整曲目·CORS直连）—— 首选 ---- */
+let AUDIUS_HOST=null;
+async function audiusHost(){
+  if(AUDIUS_HOST) return AUDIUS_HOST;
+  try{
+    const r=await fetch('https://api.audius.co'); const j=await r.json();
+    const list=j.data||[]; AUDIUS_HOST=list[Math.floor(Math.random()*list.length)]||list[0];
+  }catch(e){ AUDIUS_HOST='https://discoveryprovider.audius.co'; }
+  return AUDIUS_HOST;
+}
+async function searchAudius(term){
+  try{
+    const host=await audiusHost();
+    const r=await fetch(`${host}/v1/tracks/search?query=${encodeURIComponent(term)}&limit=25&app_name=Vibra`);
+    const j=await r.json();
+    return (j.data||[]).filter(t=>
+        t.duration && t.duration>=45 && t.duration<=600 &&   // 跳过超长DJ混音
+        !t.is_stream_gated &&
+        (t.is_streamable!==false || (t.access&&t.access.stream))
+      ).map(t=>({
+      t:t.title, a:(t.user&&t.user.name)||'Unknown',
+      art:(t.artwork&&(t.artwork['480x480']||t.artwork['150x150']))||'',
+      preview:`${host}/v1/tracks/${t.id}/stream?app_name=Vibra`,
+      d:fmt(t.duration), s:'audius', full:true
+    }));
+  }catch(e){ return []; }
+}
+
+/* ---- 源 2：Deezer（免登录·免Key·主流人声歌曲·30秒试听）---- */
+async function searchDeezer(term){
+  try{
+    const data=await jsonp('https://api.deezer.com/search?limit=20&output=jsonp&q='+encodeURIComponent(term));
+    return (data.data||[]).filter(r=>r.preview).map(r=>({
+      t:r.title, a:(r.artist&&r.artist.name)||'Unknown',
+      art:(r.album&&(r.album.cover_big||r.album.cover_medium))||'',
+      preview:r.preview, d:fmt(r.duration||30), s:'deezer', full:false
+    }));
+  }catch(e){ return []; }
+}
+
+/* ---- 源 3：iTunes（免登录·免Key·人声歌曲·30秒试听）---- */
+async function searchItunes(term){
+  try{
+    const data=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+encodeURIComponent(term));
+    return (data.results||[]).filter(r=>r.previewUrl).map(r=>({
+      t:r.trackName, a:r.artistName,
+      art:(r.artworkUrl100||'').replace('100x100bb','300x300bb'),
+      preview:r.previewUrl, d:fmt(Math.round((r.trackTimeMillis||30000)/1000)),
+      s:'itunes', full:false
+    }));
+  }catch(e){ return []; }
+}
+
+/* ---- 源 4：Radio Browser（免登录·免Key·全球电台直播·整段连续播放）---- */
+async function searchRadio(tag){
+  try{
+    const host='https://de2.api.radio-browser.info';
+    const r=await fetch(`${host}/json/stations/search?tag=${encodeURIComponent(tag)}&limit=12&hidebroken=true&order=clickcount&reverse=true`);
+    const j=await r.json();
+    return (j||[]).filter(s=>s.url_resolved && /mp3|aac/i.test(s.codec||'')).map(s=>({
+      t:(s.name||'').trim(), a:[s.country,s.bitrate?s.bitrate+'kbps':''].filter(Boolean).join(' · ')||'Radio',
+      art:s.favicon||'', preview:s.url_resolved, d:'LIVE', s:'radio', full:true, live:true
+    }));
+  }catch(e){ return []; }
+}
+
+/* ---- 源 5：Jamendo（免Key注册后启用·整轨免版税）---- */
+async function searchJamendo(term){
+  if(!JAMENDO_CLIENT_ID) return [];
+  try{
+    const data=await jsonp(`https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO_CLIENT_ID}&format=jsonp&limit=10&audioformat=mp32&search=${encodeURIComponent(term)}`);
+    return (data.results||[]).filter(r=>r.audio).map(r=>({
+      t:r.name, a:r.artist_name, art:r.album_image||r.image||'',
+      preview:r.audio, d:fmt(r.duration||0), s:'jamendo', full:true
+    }));
+  }catch(e){ return []; }
+}
+
+/* ---- 源 6：Internet Archive（免Key·整轨免费·两步取流：搜索→元数据→MP3）---- */
+function parseLen(v){
+  if(!v) return 0;
+  v=String(v);
+  if(v.includes(':')){ const p=v.split(':').map(Number); return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]; }
+  return Math.round(parseFloat(v))||0;
+}
+async function searchArchive(term){
+  try{
+    const q=encodeURIComponent(`(${term}) AND mediatype:(audio)`);
+    const url=`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier&fl[]=title&fl[]=creator&rows=8&sort[]=downloads desc&output=json`;
+    const j=await (await fetch(url)).json();
+    const docs=((j.response&&j.response.docs)||[]).slice(0,5);
+    const got=await Promise.all(docs.map(async d=>{
+      try{
+        const m=await (await fetch(`https://archive.org/metadata/${d.identifier}`)).json();
+        const files=m.files||[];
+        const f=files.find(x=>/^(VBR MP3|128Kbps MP3|MP3|64Kbps MP3)$/i.test(x.format||''))
+              || files.find(x=>/\.mp3$/i.test(x.name||''));
+        if(!f) return null;
+        const img=files.find(x=>/(jpe?g|png)/i.test((x.format||'')+(x.name||'')));
+        const base=`https://archive.org/download/${d.identifier}/`;
+        return {
+          t:(f.title||d.title||f.name.replace(/\.mp3$/i,'')).slice(0,80),
+          a:(Array.isArray(d.creator)?d.creator[0]:d.creator)||'Internet Archive',
+          art: img?base+encodeURIComponent(img.name):'',
+          preview: base+encodeURIComponent(f.name),
+          d: fmt(parseLen(f.length)), s:'archive', full:true
+        };
+      }catch(e){ return null; }
+    }));
+    return got.filter(Boolean);
+  }catch(e){ return []; }
+}
+
+async function buildPlaylist(it){
+  const primary = SONGQUERY[it.mood[0]] ? it.mood[0] : 'relax';
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const direct = it.query;   // artista / canción concreta
+  const blend = it.blend;    // [A,B] Combina
+  const term  = it.term;     // Región / búsqueda por género
+  const shuf=a=>a.sort(()=>Math.random()-0.5);
+  const relTo=(arr,q)=>{ const qq=q.toLowerCase(); const r=arr.filter(x=>(x.a||'').toLowerCase().includes(qq)||(x.t||'').toLowerCase().includes(qq)); return r.length?r:arr; };
+
+  let pools;
+  if(blend){
+    // mezcla dos semillas: busca cada una y las intercala
+    const [a1,d1,i1,a2,d2,i2] = await Promise.all([
+      searchAudius(blend[0]), searchDeezer(blend[0]), searchItunes(blend[0]),
+      searchAudius(blend[1]), searchDeezer(blend[1]), searchItunes(blend[1])
+    ]);
+    const A=[...relTo(d1,blend[0]),...relTo(i1,blend[0]),...relTo(a1,blend[0])];
+    const B=[...relTo(d2,blend[1]),...relTo(i2,blend[1]),...relTo(a2,blend[1])];
+    pools=[A,B];
+  }else if(term){
+    // búsqueda por género/región (sin filtro exacto)
+    const [aud,dzr,itu,rad,arc,jam] = await Promise.all([
+      searchAudius(term), searchDeezer(term), searchItunes(term),
+      searchRadio(term.split(' ')[0]), searchArchive(term), searchJamendo(term)
+    ]);
+    pools=[shuf(dzr), shuf(itu), shuf(aud), shuf(arc), shuf(jam), shuf(rad)];
+  }else{
+    const songTerm = direct || pick(SONGQUERY[primary]);
+    const audTerm  = direct || pick(AUDIUSQUERY[primary]);
+    const arcTerm  = direct || pick(ARCHIVEQUERY[primary]);
+    const radioTag = pick(RADIOQUERY[primary]);
+    const [aud,dzr,itu,rad,arc,jam] = await Promise.all([
+      searchAudius(audTerm), searchDeezer(songTerm), searchItunes(songTerm),
+      direct ? Promise.resolve([]) : searchRadio(radioTag),
+      searchArchive(arcTerm), searchJamendo(songTerm)
+    ]);
+    if(direct){
+      const q=direct.toLowerCase();
+      const rel=arr=>{ const r=arr.filter(x=>(x.a||'').toLowerCase().includes(q)||(x.t||'').toLowerCase().includes(q)); return r.length?r:arr; };
+      pools=[rel(dzr), rel(itu), rel(jam), rel(aud), rel(arc)];
+    }else{
+      pools=[shuf(dzr), shuf(itu), shuf(aud), shuf(arc), shuf(jam), shuf(rad)];
+    }
+  }
+  let tracks=[], i=0;
+  while(tracks.length<10 && pools.some(p=>p.length)){
+    const p=pools[i%pools.length]; if(p.length) tracks.push(p.shift()); i++;
+  }
+
+  let offline=false;
+  if(!tracks.length){            // si ninguna fuente responde, datos de ejemplo (sin audio)
+    offline=true;
+    const lib=LIB[primary]||LIB['relax'];
+    tracks=lib.slice(0,8).map(x=>({t:x.t,a:x.a,g:x.g,c:x.c,d:x.d,s:x.s,preview:null,full:false}));
+  }
+  playlist=tracks;
+
+  const d=T[L];
+  const bySrc={}; tracks.forEach(t=>bySrc[t.s]=(bySrc[t.s]||0)+1);
+  const parts=Object.entries(bySrc).map(([k,v])=>`${v} ${SRC[k].name}`).join(' + ');
+  const moodName=(d.mood[it.mood[0]])||it.mood[0];
+  const genreName=(d.genre[it.genre[0]])||it.genre[0];
+  let title;
+  if(blend) title=`${blend[0]} × ${blend[1]}`;
+  else if(term) title=it.regionLabel||term;
+  else title=d.plName(direct, moodName, genreName);
+  document.getElementById('plName').textContent = title;
+  document.getElementById('plCnt').textContent = d.plCnt(tracks.length, parts, direct, offline);
+
+  const box=document.getElementById('tracks'); box.innerHTML='';
+  tracks.forEach((tr,i)=>{
+    const src=SRC[tr.s];
+    const cover = tr.art
+      ? `<div class="cover" style="background-image:url('${tr.art}');background-size:cover;background-position:center"><div class="pbtn">▶</div></div>`
+      : `<div class="cover" style="background:linear-gradient(135deg,${tr.g||'#8b5cf6,#ec4899'})">${tr.c||'🎵'}<div class="pbtn">▶</div></div>`;
+    const ftag = tr.live
+      ? `<div class="ftag live">${d.ftag.live}</div>`
+      : `<div class="ftag ${tr.full?'full':'prev'}">${tr.full?d.ftag.full:d.ftag.prev}</div>`;
+    const el=document.createElement('div'); el.className='track'; el.dataset.i=i;
+    el.innerHTML=`
+      <div class="num">${i+1}</div>
+      ${cover}
+      <div class="meta"><div class="t">${tr.t}</div><div class="a">${tr.a}</div></div>
+      ${ftag}
+      <div class="src" style="color:${src.color}"><i style="background:${src.color}"></i><span>${src.name}</span></div>
+      <div class="dur">${tr.d}</div>`;
+    el.onclick=()=>playAt(i);
+    box.appendChild(el);
+  });
+}
+
+function playAll(){ if(playlist.length) playAt(0); }
+
+const audio=document.getElementById('audio');
+audio.addEventListener('timeupdate',()=>{
+  if(!isFinite(audio.duration)){   // 电台直播：无固定时长
+    document.getElementById('pFill').style.width='100%';
+    document.getElementById('pCur').textContent=fmt(Math.floor(audio.currentTime));
+    return;
+  }
+  if(!audio.duration) return;
+  document.getElementById('pFill').style.width=(audio.currentTime/audio.duration*100)+'%';
+  document.getElementById('pCur').textContent=fmt(Math.floor(audio.currentTime));
+});
+audio.addEventListener('loadedmetadata',()=>{
+  document.getElementById('pTot').textContent = isFinite(audio.duration) ? fmt(Math.floor(audio.duration)) : 'LIVE';
+});
+audio.addEventListener('ended',()=>next());
+
+function playAt(i){
+  curIdx=i; const tr=playlist[i]; const src=SRC[tr.s];
+  document.querySelectorAll('.track').forEach(t=>{
+    t.classList.toggle('playing', +t.dataset.i===i);
+    const cv=t.querySelector('.cover .pbtn');
+    cv.innerHTML = (+t.dataset.i===i) ? '<div class="eq"><b></b><b></b><b></b><b></b></div>' : '▶';
+  });
+  const pc=document.getElementById('pCover');
+  if(tr.art){ pc.style.backgroundImage=`url('${tr.art}')`; pc.style.backgroundSize='cover'; pc.style.backgroundPosition='center'; pc.textContent=''; }
+  else { pc.style.backgroundImage='none'; pc.style.background=`linear-gradient(135deg,${tr.g||'#8b5cf6,#ec4899'})`; pc.textContent=tr.c||'🎵'; }
+  document.getElementById('pTitle').textContent=tr.t;
+  document.getElementById('pArtist').textContent=tr.a;
+  document.getElementById('player').classList.add('show');
+
+  if(tr.preview){
+    audio.src=tr.preview;
+    audio.play().catch(()=>{});
+    playing=true; document.getElementById('pPlay').textContent='⏸';
+    const pt=T[L].ptag; const tag = tr.live ? pt.live : (tr.full?pt.full:pt.prev);
+    document.getElementById('pSrc').innerHTML=`<i style="background:${src.color}"></i><span>${src.name} · ${tag}</span>`;
+  } else {
+    audio.removeAttribute('src'); audio.load();
+    playing=false; document.getElementById('pPlay').textContent='▶';
+    document.getElementById('pFill').style.width='0%';
+    document.getElementById('pSrc').innerHTML=`<i style="background:#888"></i><span>${T[L].noaudio}</span>`;
+  }
+}
+
+function fmt(s){ if(!isFinite(s)) return 'LIVE'; s=s||0; return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function togglePlay(){
+  if(curIdx<0){ playAll(); return; }
+  if(!audio.src){ return; }
+  if(audio.paused){ audio.play().catch(()=>{}); playing=true; document.getElementById('pPlay').textContent='⏸'; }
+  else { audio.pause(); playing=false; document.getElementById('pPlay').textContent='▶'; }
+}
+function next(){ if(playlist.length) playAt((curIdx+1)%playlist.length); }
+function prev(){ if(playlist.length) playAt((curIdx-1+playlist.length)%playlist.length); }
+function seek(e){
+  if(!audio.duration) return;
+  const bar=document.getElementById('pBar'); const r=bar.getBoundingClientRect();
+  audio.currentTime=(e.clientX-r.left)/r.width*audio.duration;
+}
+
+// 回车生成
+document.getElementById('input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); generate(); }
+});
+document.getElementById('artistInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){ e.preventDefault(); generate(); }
+});
+
+// init
+setLang('es');
+</script>
+</body>
+</html>
